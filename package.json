@@ -2,9 +2,8 @@
   "name": "gamesanta",
   "version": "1.0.0",
   "description": "Secret Santa web app with festive Christmas effects, unlimited players, and private gift wishes",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/local-server.js",
     "test": "node --test tests/api.test.js"
   },
   "engines": {
