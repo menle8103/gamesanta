@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa 🎄 Trao Quà Bí Mật Đêm Giáng Sinh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Decorative Snow & Sparkle Canvases -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Twinkling Christmas Fairy Lights -->
+  <div class="fairy-lights" aria-hidden="true" id="fairy-lights"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <a href="/" class="brand" id="brand-home">
+      <span class="brand-icon" aria-hidden="true">🎅</span>
+      <span class="brand-text">
+        <strong>Secret Santa</strong>
+        <small>Trao quà bí mật</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <button type="button" class="pill-btn" id="toggle-snow" title="Bật/tắt tuyết rơi">
+        ❄️ <span>Tuyết rơi</span>
+      </button>
+      <button type="button" class="pill-btn" id="toggle-sound" title="Bật/tắt âm thanh Giáng Sinh">
+        🔔 <span>Chuông</span>
+      </button>
+      <button type="button" class="pill-btn pill-btn-ghost hidden" id="btn-leave-room">
+        ↩️ <span>Trang chủ</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Global Toast Notification -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-badge">✨ Mùa Giáng Sinh An Lành &amp; Ấm Áp ✨</div>
+        <h1 class="hero-title">
+          Trò Chơi <span class="gold-text">Secret Santa</span>
+        </h1>
+        <p class="hero-subtitle">
+          Tạo phòng trong 5 giây • Không giới hạn số người chơi • Điều ước món quà chỉ riêng
+          <strong>Ông Già Noel của bạn</strong> mới nhìn thấy!
+        </p>
+
+        <div class="steps-ribbon">
+          <div class="step-chip"><span>1</span> Tạo hoặc vào phòng</div>
+          <div class="step-chip"><span>2</span> Nhập tên &amp; món quà bạn ước</div>
+          <div class="step-chip"><span>3</span> Bốc thăm &amp; mở hộp quà bí mật</div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <!-- Create Room Card -->
+        <div class="card card-festive">
+          <div class="card-header">
+            <span class="card-icon">🎄</span>
+            <div>
+              <h2>Tạo Phòng Chơi Mới</h2>
+              <p>Dành cho nhóm bạn, gia đình hoặc công ty (2 – 1000+ người)</p>
+            </div>
+          </div>
+
+          <form id="form-create-room" class="form-stack">
+            <div class="field">
+              <label for="create-title">Tên sự kiện / phòng chơi</label>
+              <input id="create-title" type="text" maxlength="80" placeholder="VD: Giáng Sinh Team Design 2026" required />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="create-budget">Ngân sách gợi ý (tuỳ chọn)</label>
+                <input id="create-budget" type="text" maxlength="60" placeholder="VD: 200.000đ - 300.000đ" />
+              </div>
+              <div class="field">
+                <label for="create-note">Ghi chú (tuỳ chọn)</label>
+                <input id="create-note" type="text" maxlength="200" placeholder="VD: Đổi quà tối 24/12" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input id="create-host-joins" type="checkbox" checked />
+              <span>Tôi (chủ phòng) cũng tham gia bốc thăm nhận &amp; tặng quà</span>
+            </label>
+
+            <div id="create-host-player-fields" class="sub-panel">
+              <div class="field-row">
+                <div class="field">
+                  <label for="create-host-name">Tên của bạn</label>
+                  <input id="create-host-name" type="text" maxlength="50" placeholder="VD: Minh Anh" />
+                </div>
+                <div class="field">
+                  <label for="create-host-pin">Mã PIN bí mật (4+ ký tự)</label>
+                  <input id="create-host-pin" type="password" minlength="4" maxlength="20" placeholder="VD: 1234" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="create-host-wish">Tên món quà bạn ước nhận 🎁</label>
+                <input id="create-host-wish" type="text" maxlength="240" placeholder="VD: Bình giữ nhiệt màu xanh rêu hoặc nến thơm mùi quế" />
+                <small class="field-hint">🔒 Chỉ người bốc trúng bạn mới xem được điều ước này.</small>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">
+              ✨ Tạo Phòng Giáng Sinh
+            </button>
+          </form>
+        </div>
+
+        <!-- Join Room Card -->
+        <div class="card card-festive card-join">
+          <div class="card-header">
+            <span class="card-icon">🎁</span>
+            <div>
+              <h2>Vào Phòng Đã Có</h2>
+              <p>Nhập mã phòng từ người tổ chức để tham gia hoặc xem quà</p>
+            </div>
+          </div>
+
+          <form id="form-enter-room" class="form-stack">
+            <div class="field">
+              <label for="enter-room-code">Mã phòng (6 ký tự)</label>
+              <input id="enter-room-code" class="input-code" type="text" maxlength="12" placeholder="VD: XMAS26" required />
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-lg">
+              🛷 Vào Phòng Ngay
+            </button>
+          </form>
+
+          <div class="divider-line"><span>hoặc</span></div>
+
+          <div class="privacy-box">
+            <h3>🔒 Cam kết bí mật tuyệt đối</h3>
+            <ul>
+              <li>Tên món quà ước được ẩn hoàn toàn trên danh sách chung.</li>
+              <li>Kể cả chủ phòng cũng không thể xem điều ước hay cặp ghép của người khác.</li>
+              <li>Chỉ duy nhất <strong>Santa của bạn</strong> mới nhìn thấy món quà bạn ước.</li>
+            </ul>
+          </div>
+
+          <div id="recent-rooms-wrap" class="recent-rooms hidden">
+            <div class="recent-label">Phòng bạn đã ghé gần đây:</div>
+            <div id="recent-rooms-list" class="recent-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOM VIEW -->
+    <section id="view-room" class="view hidden">
+      <!-- Room Banner -->
+      <div class="room-banner card">
+        <div class="room-banner-main">
+          <div class="room-status-row">
+            <span id="room-status-badge" class="status-badge status-lobby">⏳ Đang chờ người chơi</span>
+            <span id="room-count-badge" class="count-badge">👥 0 người chơi</span>
+          </div>
+          <h1 id="room-title" class="room-title">Tiệc Secret Santa</h1>
+          <div id="room-meta" class="room-meta"></div>
+        </div>
+
+        <div class="room-share-box">
+          <div class="room-code-display">
+            <span class="code-label">MÃ PHÒNG</span>
+            <strong id="room-code-text">------</strong>
+          </div>
+          <div class="share-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="btn-copy-link">
+              🔗 Copy link mời
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-copy-code">
+              📋 Copy mã
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="room-layout">
+        <!-- Left Column: Player Action / Reveal / Host Panel -->
+        <div class="room-main-col">
+          <!-- Unauthenticated Panel: Join or Login -->
+          <div id="auth-panel" class="card card-festive">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn active" id="tab-join" data-tab="join">
+                🎄 Tham gia phòng
+              </button>
+              <button type="button" class="tab-btn" id="tab-login" data-tab="login">
+                🔑 Đã có tên? Đăng nhập
+              </button>
+            </div>
+
+            <!-- Join Tab -->
+            <form id="form-join-player" class="form-stack tab-content">
+              <div id="join-closed-notice" class="alert-box hidden">
+                Phòng đã bốc thăm xong nên không nhận thêm người mới. Nếu bạn đã tham gia trước đó, hãy chuyển sang tab <strong>"Đã có tên? Đăng nhập"</strong> để xem kết quả!
+              </div>
+
+              <div id="join-inputs">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="join-name">Tên của bạn</label>
+                    <input id="join-name" type="text" maxlength="50" placeholder="VD: Hải Đăng" required />
+                  </div>
+                  <div class="field">
+                    <label for="join-pin">Mã PIN bí mật (4+ ký tự)</label>
+                    <input id="join-pin" type="password" minlength="4" maxlength="20" placeholder="Để tự xem quà của mình" required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="join-wish">Tên món quà bạn ước nhận 🎁</label>
+                  <input id="join-wish" type="text" maxlength="240" placeholder="VD: Áo len Giáng Sinh size M, hoặc tai nghe Bluetooth" required />
+                  <small class="field-hint">🔒 Tên món quà này sẽ được giấu kín với tất cả mọi người, chỉ Santa của bạn thấy!</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                  🎅 Tham Gia &amp; Gửi Điều Ước
+                </button>
+              </div>
+            </form>
+
+            <!-- Login Tab -->
+            <form id="form-login-player" class="form-stack tab-content hidden">
+              <p class="muted-text">
+                Nếu bạn mở trên thiết bị khác hoặc đã tạo tài khoản trước đó, nhập tên và mã PIN của bạn để xem điều ước và kết quả bốc thăm.
+              </p>
+              <div class="field-row">
+                <div class="field">
+                  <label for="login-name">Tên bạn đã đăng ký</label>
+                  <input id="login-name" type="text" maxlength="50" placeholder="VD: Hải Đăng" required />
+                </div>
+                <div class="field">
+                  <label for="login-pin">Mã PIN bí mật</label>
+                  <input id="login-pin" type="password" maxlength="20" placeholder="Nhập PIN của bạn" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-lg">
+                🔓 Mở Hồ Sơ Của Tôi
+              </button>
+            </form>
+          </div>
+
+          <!-- Authenticated Player Panel -->
+          <div id="player-panel" class="card card-festive hidden">
+            <div class="player-header">
+              <div>
+                <span class="greeting-tag">🎄 Hồ sơ của bạn</span>
+                <h2 id="me-name" class="me-name">Tên người chơi</h2>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-logout-player">
+                Đổi tài khoản
+              </button>
+            </div>
+
+            <!-- Own Wish Box -->
+            <div class="my-wish-box">
+              <div class="my-wish-top">
+                <span class="wish-label">🎁 Điều ước quà tặng của bạn (chỉ Santa của bạn thấy):</span>
+                <button type="button" class="link-btn" id="btn-edit-wish">✏️ Sửa điều ước</button>
+              </div>
+              <p id="me-wish-text" class="my-wish-value"></p>
+
+              <form id="form-edit-wish" class="edit-wish-form hidden">
+                <input id="edit-wish-input" type="text" maxlength="240" placeholder="Nhập tên món quà mới..." required />
+                <div class="edit-wish-actions">
+                  <button type="submit" class="btn btn-gold btn-sm">Lưu</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-edit-wish">Huỷ</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Waiting State (Before Draw) -->
+            <div id="me-waiting-box" class="waiting-box">
+              <div class="waiting-icon">⏳✨</div>
+              <h3>Đang chờ Chủ phòng bấm nút Bốc Thăm...</h3>
+              <p>Khi mọi người đã vào đủ, hệ thống sẽ ghép cặp bí mật và hộp quà sẽ xuất hiện ngay tại đây!</p>
+            </div>
+
+            <!-- Draw Completed: Interactive 3D Gift Reveal -->
+            <div id="me-reveal-box" class="reveal-box hidden">
+              <!-- Unopened Gift State -->
+              <div id="gift-unopened" class="gift-stage">
+                <p class="gift-prompt">Đã có kết quả bốc thăm Secret Santa! Chạm vào hộp quà để khám phá:</p>
+                <button type="button" class="gift-box-btn" id="btn-open-gift" aria-label="Mở hộp quà bí mật">
+                  <div class="gift-box" id="gift-box-anim">
+                    <div class="gift-lid">
+                      <div class="gift-bow"></div>
+                    </div>
+                    <div class="gift-body">
+                      <div class="gift-ribbon-v"></div>
+                      <div class="gift-ribbon-h"></div>
+                    </div>
+                  </div>
+                  <span class="gift-cta">✨ Chạm để mở quà bí mật ✨</span>
+                </button>
+              </div>
+
+              <!-- Opened Assignment Card -->
+              <div id="gift-opened" class="assignment-card hidden">
+                <div class="assignment-top">
+                  <span class="assignment-badge">🎅 Nhiệm vụ Secret Santa của bạn</span>
+                  <button type="button" class="btn btn-outline btn-xs" id="btn-hide-result">
+                    🙈 Ẩn tạm
+                  </button>
+                </div>
+
+                <div class="assignment-target">
+                  <span class="target-caption">Bạn sẽ bí mật tặng quà cho:</span>
+                  <div id="target-name" class="target-name">---</div>
+                </div>
+
+                <div class="assignment-wish-card">
+                  <div class="target-wish-header">
+                    <span>🎁 Tên món quà người ấy đã ước:</span>
+                  </div>
+                  <div id="target-wish" class="target-wish-value">---</div>
+                  <div class="target-wish-privacy">
+                    🔒 Thông tin bí mật — chỉ mình bạn (Santa của <strong id="target-name-inline"></strong>) được nhìn thấy!
+                  </div>
+                </div>
+              </div>
+
+              <!-- Temporarily Hidden Privacy Cover -->
+              <div id="gift-masked" class="masked-box hidden">
+                <p>🙈 Kết quả đang được che để tránh người bên cạnh nhìn thấy.</p>
+                <button type="button" class="btn btn-gold" id="btn-show-result">
+                  👀 Xem lại kết quả của tôi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Host Control Panel -->
+          <div id="host-panel" class="card card-host hidden">
+            <div class="card-header">
+              <span class="card-icon">👑</span>
+              <div>
+                <h2>Bảng Điều Khiển Chủ Phòng</h2>
+                <p>Quản lý bốc thăm &amp; thêm người chơi hộ (nếu cần)</p>
+              </div>
+            </div>
+
+            <div class="host-actions-bar">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-host-draw">
+                🎲 Bốc Thăm Secret Santa Ngay!
+              </button>
+              <button type="button" class="btn btn-outline hidden" id="btn-host-reset">
+                🔄 Mở lại phòng để bốc lại
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-host-secret" title="Dùng khi bạn muốn quản trị phòng từ thiết bị khác">
+                🔑 Copy mã quản trị
+              </button>
+            </div>
+            <p class="host-fair-note">
+              🛡️ Để cuộc chơi công bằng 100%, chủ phòng cũng không xem được ai ghép với ai hay điều ước của người khác.
+            </p>
+
+            <!-- Host Quick Add Player (Generates Private Invite Link) -->
+            <div id="host-add-wrap" class="host-add-wrap">
+              <h3>➕ Thêm nhanh người chơi hộ (tạo link bí mật riêng)</h3>
+              <p class="muted-text">Dùng khi bạn muốn nhập sẵn tên &amp; quà ước cho người chưa vào web, sau đó gửi link bí mật riêng cho họ.</p>
+              <form id="form-host-add" class="form-stack">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="host-add-name">Tên người chơi</label>
+                    <input id="host-add-name" type="text" maxlength="50" placeholder="VD: Cô Lan" required />
+                  </div>
+                  <div class="field">
+                    <label for="host-add-wish">Tên món quà người đó ước</label>
+                    <input id="host-add-wish" type="text" maxlength="240" placeholder="VD: Khăn choàng cổ len" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-gold">
+                  ➕ Thêm &amp; Tạo Link Bí Mật
+                </button>
+              </form>
+
+              <div id="host-invite-links" class="invite-links-box hidden">
+                <div class="invite-links-title">🔗 Link bí mật riêng cho người bạn vừa thêm:</div>
+                <div id="host-invite-list" class="invite-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Host Secret Claim Box (if host opens on another browser) -->
+          <div id="host-claim-bar" class="host-claim-bar">
+            <button type="button" class="link-btn" id="btn-toggle-host-claim">
+              👑 Bạn là chủ phòng trên thiết bị mới? Nhập mã quản trị
+            </button>
+            <form id="form-claim-host" class="claim-host-form hidden">
+              <input id="claim-host-secret" type="password" placeholder="Dán Mã quản trị (Host Secret)" required />
+              <button type="submit" class="btn btn-gold btn-sm">Xác nhận</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Column: Unlimited Players List -->
+        <aside class="room-side-col">
+          <div class="card card-players">
+            <div class="players-header">
+              <div>
+                <h2>🎄 Danh Sách Người Chơi</h2>
+                <p id="players-sub" class="muted-text">Không giới hạn số lượng • Quà ước luôn được ẩn</p>
+              </div>
+              <span id="players-total-pill" class="count-pill">0</span>
+            </div>
+
+            <div class="search-wrap">
+              <input id="player-search" type="search" placeholder="🔍 Tìm tên người chơi..." />
+            </div>
+
+            <ul id="players-list" class="players-list"></ul>
+            <div id="players-empty" class="players-empty">
+              Chưa có ai tham gia phòng. Hãy là người đầu tiên gửi điều ước Giáng Sinh! 🌟
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>❄️ Secret Santa Web • Chúc bạn một mùa Giáng Sinh tràn ngập niềm vui &amp; bất ngờ 🎄</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
